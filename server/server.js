@@ -1,21 +1,33 @@
-
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-require("dotenv").config();
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const connectDB = require('./config/db');
+const applicationRoutes = require('./routes/applicationRoutes');
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
+app.use('/api/applications', applicationRoutes);
 
-app.get("/", (req, res) => {
-  res.json({ message: "CareerIQ API is running!" });
+app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
+
+// Express 5 forwards errors from async handlers to this function
+app.use((err, req, res, next) => {
+  if (err.name === 'ValidationError' || err.name === 'CastError') {
+    return res.status(400).json({ message: err.message });
+  }
+  if (err.status && err.status < 500) {
+    return res.status(err.status).json({ message: 'Invalid request' });
+  }
+  console.error(err);
+  res.status(500).json({ message: 'Server error' });
 });
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connected");
-    app.listen(5000, () => console.log("Server running on port 5000"));
-  })
-  .catch(err => console.log("Database error:", err.message));
+connectDB()
+  .then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
+  .catch((err) => {
+    console.error('Startup failed:', err.message);
+    process.exit(1);
+  });
