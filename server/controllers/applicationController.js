@@ -1,6 +1,15 @@
 const Application = require('../models/Application');
 
-const FIELDS = ['company', 'position', 'status', 'location', 'appliedDate', 'notes'];
+const FIELDS = [
+  'company',
+  'position',
+  'status',
+  'location',
+  'appliedDate',
+  'followUpDate',
+  'jobUrl',
+  'notes',
+];
 
 // Accept only known fields from the request body
 const pick = (body = {}) =>

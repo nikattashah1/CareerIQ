@@ -6,13 +6,21 @@ const empty = {
   status: 'Applied',
   location: '',
   appliedDate: '',
+  followUpDate: '',
+  jobUrl: '',
   notes: '',
 };
 
 export default function ApplicationForm({ editing, onSave, onCancel }) {
   const [form, setForm] = useState(
     editing
-      ? { ...empty, ...editing, appliedDate: editing.appliedDate?.slice(0, 10) || '' }
+      ? {
+          ...empty,
+          ...editing,
+          appliedDate: editing.appliedDate?.slice(0, 10) || '',
+          followUpDate: editing.followUpDate?.slice(0, 10) || '',
+          jobUrl: editing.jobUrl || '',
+        }
       : empty
   );
   const [saving, setSaving] = useState(false);
@@ -22,7 +30,12 @@ export default function ApplicationForm({ editing, onSave, onCancel }) {
   const submit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const data = { ...form, appliedDate: form.appliedDate || undefined };
+    const data = {
+      ...form,
+      appliedDate: form.appliedDate || undefined,
+      followUpDate: form.followUpDate || null,
+      jobUrl: form.jobUrl.trim() || null,
+    };
     const ok = await onSave(data);
     setSaving(false);
     if (ok && !editing) setForm(empty);
@@ -40,7 +53,44 @@ export default function ApplicationForm({ editing, onSave, onCancel }) {
         <option>Rejected</option>
       </select>
       <input name="location" placeholder="Location" value={form.location} onChange={change} />
-      <input type="date" name="appliedDate" value={form.appliedDate} onChange={change} />
+      <div className="date-field applied-date-field">
+        <label htmlFor="appliedDate">Applied date</label>
+        <input
+          id="appliedDate"
+          type="date"
+          name="appliedDate"
+          value={form.appliedDate}
+          onChange={change}
+        />
+      </div>
+      <div className="date-field">
+        <label htmlFor="followUpDate">Follow-up date</label>
+        <input
+          id="followUpDate"
+          type="date"
+          name="followUpDate"
+          value={form.followUpDate}
+          onChange={change}
+        />
+        <button
+          type="button"
+          className="secondary clear-date"
+          onClick={() => setForm({ ...form, followUpDate: '' })}
+          disabled={!form.followUpDate}
+          aria-label="Clear follow-up date"
+        >
+          Clear
+        </button>
+      </div>
+      <input
+        type="url"
+        name="jobUrl"
+        placeholder="Job URL (https://...)"
+        pattern="https?://.+"
+        title="Enter a URL starting with http:// or https://"
+        value={form.jobUrl}
+        onChange={change}
+      />
       <input name="notes" placeholder="Notes" value={form.notes} onChange={change} />
       <button disabled={saving}>{saving ? 'Saving...' : editing ? 'Update' : 'Add'}</button>
       {editing && (

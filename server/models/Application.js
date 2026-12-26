@@ -1,5 +1,16 @@
 const mongoose = require('mongoose');
 
+const isHttpUrl = (value) => {
+  if (!value) return true;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const applicationSchema = new mongoose.Schema(
   {
     company: { type: String, required: [true, 'Company is required'], trim: true },
@@ -11,6 +22,16 @@ const applicationSchema = new mongoose.Schema(
     },
     location: { type: String, trim: true },
     appliedDate: { type: Date, default: Date.now },
+    followUpDate: { type: Date, default: null },
+    jobUrl: {
+      type: String,
+      trim: true,
+      default: null,
+      validate: {
+        validator: isHttpUrl,
+        message: 'Job URL must use http or https',
+      },
+    },
     notes: { type: String, trim: true },
   },
   { timestamps: true }

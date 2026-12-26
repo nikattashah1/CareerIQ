@@ -61,9 +61,13 @@ export default function App() {
 
   return (
     <main>
-      <header>
-        <h1>CareerIQ</h1>
-        <p>Track every job application in one place.</p>
+      <header className="app-header">
+        <div>
+          <span className="eyebrow">JOB SEARCH, ORGANIZED</span>
+          <h1>CareerIQ</h1>
+          <p>Keep every application, interview, and follow-up moving forward.</p>
+        </div>
+        <span className="header-note">Your next move, at a glance.</span>
       </header>
 
       {error && <p className="error">{error}</p>}
@@ -93,7 +97,12 @@ export default function App() {
       {loading ? (
         <p>Loading...</p>
       ) : (
-        <ApplicationList applications={visible} onEdit={setEditing} onDelete={remove} />
+        <ApplicationList
+          applications={visible}
+          totalApplications={applications.length}
+          onEdit={setEditing}
+          onDelete={remove}
+        />
       )}
     </main>
   );
