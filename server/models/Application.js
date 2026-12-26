@@ -13,6 +13,7 @@ const isHttpUrl = (value) => {
 
 const applicationSchema = new mongoose.Schema(
   {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     company: { type: String, required: [true, 'Company is required'], trim: true },
     position: { type: String, required: [true, 'Position is required'], trim: true },
     status: {

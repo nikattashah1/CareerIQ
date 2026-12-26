@@ -3,16 +3,19 @@ import * as api from './api';
 import Stats from './components/Stats';
 import ApplicationForm from './components/ApplicationForm';
 import ApplicationList from './components/ApplicationList';
+import AuthScreen from './components/AuthScreen';
 
 export default function App() {
+  const [token, setToken] = useState(() => api.getToken());
   const [applications, setApplications] = useState([]);
   const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [authError, setAuthError] = useState('');
 
-  const load = async () => {
+  const refreshApplications = async () => {
     try {
       setApplications(await api.getApplications());
       setError('');
@@ -24,8 +27,54 @@ export default function App() {
   };
 
   useEffect(() => {
-    load();
+    const handleUnauthorized = () => {
+      setToken(null);
+      setAuthError('Your session has expired. Please log in again.');
+    };
+    api.setUnauthorizedHandler(handleUnauthorized);
+    return () => api.setUnauthorizedHandler(null);
   }, []);
+
+  useEffect(() => {
+    if (!token) return undefined;
+
+    let active = true;
+    api
+      .getApplications()
+      .then((data) => {
+        if (active) {
+          setApplications(data);
+          setError('');
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const authenticate = (newToken) => {
+    api.setToken(newToken);
+    setToken(newToken);
+    setLoading(true);
+    setAuthError('');
+    setError('');
+  };
+
+  const logout = () => {
+    api.clearToken();
+    setToken(null);
+    setApplications([]);
+    setEditing(null);
+    setError('');
+    setAuthError('');
+    setLoading(false);
+  };
 
   // Returns true on success so the form knows it can clear itself
   const save = async (data) => {
@@ -33,7 +82,7 @@ export default function App() {
       if (editing) await api.updateApplication(editing._id, data);
       else await api.createApplication(data);
       setEditing(null);
-      await load();
+      await refreshApplications();
       return true;
     } catch (err) {
       setError(err.message);
@@ -46,7 +95,7 @@ export default function App() {
     try {
       await api.deleteApplication(id);
       if (editing?._id === id) setEditing(null);
-      await load();
+      await refreshApplications();
     } catch (err) {
       setError(err.message);
     }
@@ -59,6 +108,10 @@ export default function App() {
       `${a.company} ${a.position}`.toLowerCase().includes(text)
   );
 
+  if (!token) {
+    return <AuthScreen onAuthenticated={authenticate} initialError={authError} />;
+  }
+
   return (
     <main>
       <header className="app-header">
@@ -67,7 +120,10 @@ export default function App() {
           <h1>CareerIQ</h1>
           <p>Keep every application, interview, and follow-up moving forward.</p>
         </div>
-        <span className="header-note">Your next move, at a glance.</span>
+        <div className="header-actions">
+          <span className="header-note">Your next move, at a glance.</span>
+          <button type="button" className="logout-button" onClick={logout}>Log out</button>
+        </div>
       </header>
 
       {error && <p className="error">{error}</p>}
