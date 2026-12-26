@@ -41,7 +41,10 @@ export const setUnauthorizedHandler = (handler) => {
 export const register = (credentials) =>
   request(`${AUTH_URL}/register`, 'POST', credentials, false);
 export const login = (credentials) => request(`${AUTH_URL}/login`, 'POST', credentials, false);
+export const getProfile = () => request(`${AUTH_URL}/profile`);
+export const updateProfile = (data) => request(`${AUTH_URL}/profile`, 'PUT', data);
 export const getApplications = () => request(URL);
+export const getApplication = (id) => request(`${URL}/${id}`);
 export const createApplication = (data) => request(URL, 'POST', data);
 export const updateApplication = (id, data) => request(`${URL}/${id}`, 'PUT', data);
 export const deleteApplication = (id) => request(`${URL}/${id}`, 'DELETE');
