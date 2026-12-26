@@ -1,62 +1,80 @@
 # CareerIQ
 
-A MERN job application tracker. Job seekers often lose track of where they applied, what stage each application is at and when to follow up. CareerIQ keeps this in one private dashboard.
+A MERN job application tracker. Job seekers often lose track of where they applied, what stage each application is at and when to follow up. CareerIQ keeps this in one private dashboard and shows what needs attention next.
 
-**Live demo:** ADD_VERCEL_LINK
+**Live demo:** https://careeriq-v5mw.vercel.app/
+(The free backend sleeps when idle, so the first request can take about a minute.)
 
 ## Features
 - Register, log in and log out
-- Each user can only see and change their own applications
+- Private data: each user sees and changes only their own applications
+- Dashboard with a time-based greeting, pipeline bar and 5 latest applications
+- "Needs your attention": overdue and next-3-days follow-ups (rejected ones excluded)
 - Add, edit and delete applications
 - Status tracking: Applied, Interview, Offer, Rejected
-- Dashboard counts by status
 - Search by company or position, and filter by status
-- Optional follow-up date, highlighted when due today or within 3 days
-- Optional job posting link (http or https only)
-- Loading, empty and error states
+- Optional follow-up date and job posting link
+- Profile page to update name, email and password
+- Separate pages with navigation, plus loading, empty and error states
 
 ## User workflow
-1. Create an account or log in.
+1. Create an account, then log in.
 2. Add an application with its company, position and status.
 3. Set a follow-up date and job link if useful.
-4. Update the status as the process moves on.
-5. Search or filter to find an application.
+4. Check the dashboard for follow-ups that are due.
+5. Update the status as the process moves on.
+
+## Screenshots
+| Register | Login |
+|---|---|
+| ![Register](docs/screenshots/register.jpg) | ![Login](docs/screenshots/login.jpg) |
+
+**Dashboard**
+![Dashboard](docs/screenshots/dashboard.jpg)
+
+**Applications**
+![Applications](docs/screenshots/applications.jpg)
+
+**Add application**
+![Add application](docs/screenshots/add-application.jpg)
+
+**Profile**
+![Profile](docs/screenshots/profile.jpg)
 
 ## Technologies
-- Frontend: React, Vite
+- Frontend: React, React Router, Vite, CSS
 - Backend: Node.js, Express
 - Database: MongoDB Atlas, Mongoose
 - Authentication: JSON Web Tokens, bcryptjs
 - Hosting: Vercel (frontend), Render (backend)
 
 ## Architecture
-React (client) -> api.js -> Express routes -> auth middleware -> controllers -> Mongoose models -> MongoDB Atlas
+React pages -> api.js -> Express routes -> auth middleware -> controllers -> Mongoose models -> MongoDB Atlas
 
-    client/src/            App, API helper, components
-    server/config/         database connection
-    server/routes/         API routes
-    server/middleware/     token check
-    server/controllers/    request logic
-    server/models/         User and Application schemas
+    client/src/pages/        screens
+    client/src/components/   reusable UI
+    client/src/context/      login state
+    server/routes/           API routes
+    server/middleware/       token check
+    server/controllers/      request logic
+    server/models/           User and Application schemas
 
 ## API
 | Method | Endpoint | Action |
 |---|---|---|
 | POST | /api/auth/register | Create account |
 | POST | /api/auth/login | Log in |
-| GET | /api/applications | List own applications |
-| GET | /api/applications/:id | Get one |
-| POST | /api/applications | Create |
-| PUT | /api/applications/:id | Update |
-| DELETE | /api/applications/:id | Delete |
+| GET, PUT | /api/auth/profile | View or update profile |
+| GET, POST | /api/applications | List or create |
+| GET, PUT, DELETE | /api/applications/:id | View, update or delete |
 
-Application routes require the header `Authorization: Bearer <token>`.
+Profile and application routes require `Authorization: Bearer <token>`.
 
 ## Setup
-Requires Node.js 20.19 or newer (or 22.12+) and a MongoDB Atlas database.
+Requires Node.js 20.19+ or 22.12+ and a MongoDB Atlas database.
 
-    git clone https://github.com/nikattashah1/CareerIQ.git
-    cd CareerIQ
+    git clone https://github.com/nikattashah1/careeriq.git
+    cd careeriq
 
 Create `server/.env`:
 
@@ -79,15 +97,10 @@ Frontend, in a second terminal:
 
 Open http://localhost:5173
 
-## Screenshots
-![Login](docs/screenshots/login.png)
-![Dashboard](docs/screenshots/dashboard.png)
-![Mobile view](docs/screenshots/mobile.png)
-
 ## Testing
-Manual tests (fill in Pass or Fail after testing):
+The frontend production build and lint check pass.
 
-| Workflow | Result |
+| Manual workflow | Result |
 |---|---|
 | Register and log in | |
 | Wrong password shows an error | |
@@ -95,38 +108,26 @@ Manual tests (fill in Pass or Fail after testing):
 | Data remains after refresh | |
 | Second user cannot see the first user's data | |
 | Search and status filter | |
-| Follow-up date: save, highlight, clear | |
-| Invalid job URL is rejected | |
+| Follow-up date and dashboard reminder | |
+| Profile update | |
 
 ## AI development experience
-I used AI tools and reviewed their output. Claude (Anthropic) wrote the initial application CRUD code and helped with Git, debugging and this README.
+I used AI tools and reviewed their output.
 
 ### Code0 tasks
-**1. Understanding the application**
-- How it helped: Code0 first reported that the form, routes and model were missing. After I added the new files, it traced a request from the React form to MongoDB.
-- What I verified: FILL_IN
-- Outcome: FILL_IN
+**1. Understanding the data flow**
+- How it helped: it first reported that the form, routes and model were missing. After I added the new files, it traced a request from the React form to MongoDB.
+- Outcome: I found that my new files had not been in place at first, and confirmed the flow afterwards.
 
-**2. TASK_NAME**
-- How it helped: FILL_IN
-- What I verified: FILL_IN
-- Outcome: FILL_IN
+**2. First draft of authentication**
+- How it helped: it planned register and login with bcryptjs and JWT on a separate branch and generated draft files.
+- Outcome: the tokens ran out, so I removed that branch and did not ship the draft.
 
-**3. TASK_NAME**
-- How it helped: FILL_IN
-- What I verified: FILL_IN
-- Outcome: FILL_IN
-
-### Other AI tools
-- GitHub Copilot: FILL_IN_OR_REMOVE
 
 ## Known limitations
 - No automated tests
 - No password reset or email verification
-- The login token is kept in localStorage, which a malicious script on the page could read
 - No limit on repeated login attempts
-- Follow-ups are highlighted on screen only; no email or push reminders
-- A free Render service sleeps when idle, so the first request can be slow
-
-## Future improvements
-User name and profile page, separate pages, follow-up summary on the dashboard
+- The login token is kept in localStorage
+- Reminders appear in the app only, with no email or push notifications
+- The allowed frontend address is written in `server/server.js`
